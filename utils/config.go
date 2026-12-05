@@ -15,9 +15,9 @@ type Config struct {
 
 func LoadConfig() Config {
 	dir, _ := os.Getwd()
-	err := godotenv.Load(filepath.Join(dir, ".env"))
-	if err != nil {
-		Logger.Fatal("could not load .env file")
+	// .env facultatif : sans lui, les variables d'environnement suffisent
+	if err := godotenv.Load(filepath.Join(dir, ".env")); err != nil {
+		Logger.Info("no .env file, using environment variables")
 	}
 
 	conf := Config{}

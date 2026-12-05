@@ -55,17 +55,6 @@ func StringInSlice(a string, list []string) bool {
 	return false
 }
 
-func TrimTweet(s string) string {
-	val := s
-	if idx1 := strings.Index(val, "&"); idx1 != -1 {
-		val = strings.ReplaceAll(val, "&", "")
-	}
-	if idx2 := strings.Index(val, " "); idx2 != -1 {
-		val = strings.ReplaceAll(val, " ", "")
-	}
-	return val
-}
-
 func ensurePath(dir, file string) (string, error) {
 	cwd, _ := os.Getwd()
 	if _, err := os.Stat(dir); errors.Is(err, os.ErrNotExist) {
