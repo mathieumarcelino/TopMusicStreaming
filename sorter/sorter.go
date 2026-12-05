@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"topmusicstreaming/models"
 	"topmusicstreaming/utils"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 
@@ -205,50 +205,57 @@ func GetCover(pastTracks, tracks []models.Track) []models.Track {
 	return tracks
 }
 
-type LastFmResponse struct {
-	Track struct {
+// deezerSearchResponse is the part of https://api.deezer.com/search used here
+// (public API, no key needed).
+type deezerSearchResponse struct {
+	Data []struct {
 		Album struct {
-			Image []struct {
-				Size string `json:"size"`
-				URL  string `json:"#text"`
-			} `json:"image"`
+			CoverMedium string `json:"cover_medium"`
 		} `json:"album"`
-	} `json:"track"`
+	} `json:"data"`
 }
 
+var deezerClient = &http.Client{Timeout: 10 * time.Second}
+
+// fetchCoverFromAPI returns the album cover of a track from the Deezer API:
+// exact search on artist and title first, then a plain text search.
 func fetchCoverFromAPI(artist, track string) string {
-	baseURL := "https://ws.audioscrobbler.com/2.0/"
+	artist = strings.ReplaceAll(artist, `"`, "")
+	track = strings.ReplaceAll(track, `"`, "")
+	queries := []string{
+		fmt.Sprintf(`artist:"%s" track:"%s"`, artist, track),
+		artist + " " + track,
+	}
+	for _, query := range queries {
+		if cover := searchDeezerCover(query); cover != "" {
+			return cover
+		}
+	}
+	return ""
+}
+
+func searchDeezerCover(query string) string {
+	// Deezer allows 50 requests per 5 seconds: space the calls out
+	time.Sleep(120 * time.Millisecond)
+
 	params := url.Values{}
-	params.Set("method", "track.getInfo")
-	params.Set("api_key", os.Getenv("LastFmAPIKey"))
-	params.Set("artist", artist)
-	params.Set("track", track)
-	params.Set("format", "json")
+	params.Set("q", query)
+	params.Set("limit", "1")
 
-	requestURL := fmt.Sprintf("%s?%s", baseURL, params.Encode())
-
-	resp, err := http.Get(requestURL)
+	resp, err := deezerClient.Get("https://api.deezer.com/search?" + params.Encode())
 	if err != nil {
 		return ""
 	}
 	defer resp.Body.Close()
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return ""
 	}
 
-	var result LastFmResponse
-	err = json.Unmarshal(body, &result)
-	if err != nil {
+	var result deezerSearchResponse
+	if err := json.Unmarshal(body, &result); err != nil || len(result.Data) == 0 {
 		return ""
 	}
-
-	for _, img := range result.Track.Album.Image {
-		if img.Size == "large" {
-			return img.URL
-		}
-	}
-
-	return ""
+	return result.Data[0].Album.CoverMedium
 }
