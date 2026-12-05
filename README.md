@@ -38,7 +38,7 @@ $ cd front && npm ci
 ### 🚀 Lancement
 
 Lancer l'API : en mode `local`, elle collecte tous les classements au démarrage
-(clé Last.fm facultative, pour les pochettes)
+(pochettes récupérées via l'API publique de Deezer)
 
 ```console
 $ cp .env.example .env
