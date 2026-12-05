@@ -1,66 +1,62 @@
-# TopMusicStreaming
+# Top Music Streaming
 
-This Golang program scrapes streaming platforms to generate the **top 100** most listened-to songs. The ranking is based on the average of the positions of a track on **Spotify**, **Apple Music** and **Deezer**. When it is launched, it goes to the different platforms to retrieve the rankings. An algorithm sorts the data and generates a final file in Json format.
+![Langage](https://img.shields.io/badge/Langage-Go-1d50de)
+![Langage](https://img.shields.io/badge/Langage-JavaScript-1d50de)
+![Framework](https://img.shields.io/badge/Framework-React-fa8925)
+![Taille](https://img.shields.io/badge/Taille-1,9Mo-f12222)
+![Open Source](https://badges.frapsoft.com/os/v2/open-source.svg?v=103)
 
-## Link
+Classement quotidien des 100 titres les plus écoutés, calculé à partir de leur position moyenne sur
+Spotify, Apple Music et Deezer, pour 11 pays. Une API en Go collecte et trie les classements, un
+site React les affiche.
 
-[music.mathi3u.com](https://music.mathi3u.com/)
+Le projet est accessible en ligne sur **[music.mathi3u.com](https://music.mathi3u.com/)**.
 
-## Exemple
+<p align="center">
+	<img src="resources/misc/thumbnail.png" width="750">
+</p>
 
-### Data :
+## 📋 Sommaire
 
-|                      	| Track 1    | Track 2    | Track 3    | Track 4    | Track 5    |
-|----------------------	|---------	|---------	|---------	|---------	|---------	|
-| Spotify Position        | 1        | 2        | 3        | 10        | 12        |
-| Apple Music Position    | 7        | 2        | 4        | 13        | 1        |
-| Deezer Position        | 3        | 1        | 6        | 16        | 18        |
-| **Average Position**  |**3.65**   | **1.67**    | **4.33**  | **13**    | **10.33**    |
+* **[📋 Sommaire](#-sommaire)**
+* **[🛠️ Installation](#%EF%B8%8F-installation)**
+	* [📦 Dépendances](#-dépendances)
+	* [🚀 Lancement](#-lancement)
+* **[🙏 Crédits](#-crédits)**
 
-### Final ranking :
+## 🛠️ Installation
 
-1. Track 2
-2. Track 1
-3. Track 3
-4. Track 5
-5. Track 4
+### 📦 Dépendances
 
-## Usage
+Go ≥ 1.19 pour l'API (à la racine) et Node ≥ 18 pour le site (dossier `front/`)
 
-#### Clone the repository
-```
-git clone https://github.com/mathieumarcelino/TopMusicStreamingAPI.git
-```
-
-#### Create a `.env` file
-By default the `ENV` is set to **prod**, to run the program in a **local** environment create a `.env` file and add the
-following:
-
-```shell
-ENV="local"
+```console
+$ go mod download
+$ cd front && npm ci
 ```
 
-#### Run program
-```
-make run
+### 🚀 Lancement
+
+Lancer l'API : en mode `local`, elle collecte tous les classements au démarrage
+(clé Last.fm facultative, pour les pochettes)
+
+```console
+$ cp .env.example .env
+$ make run
 ```
 
-#### Example API request
+Lancer le site, qui relaie les appels `/api` vers l'API locale
 
+```console
+$ cd front && npm start
 ```
-http://localhost:9990/?country=fr
-```
 
-#### Country Options
+Le site est alors accessible sur **[http://localhost:3000](http://localhost:3000)**.
 
-- ww (Worldwide 🌍)
-- us (United States 🇺🇸)
-- fr (France 🇫🇷)
-- uk (United Kingdom 🇬🇧)
-- jp (Japan 🇯🇵)
-- kr (South Korea 🇰🇷)
-- tr (Turkey 🇹🇷)
-- de (Germany 🇩🇪)
-- es (Spain 🇪🇸)
-- pt (Portugal 🇵🇹)
-- it (Italy 🇮🇹)
+L'API seule répond sur **[http://localhost:9990/?country=fr](http://localhost:9990/?country=fr)**
+(pays : `ww`, `us`, `fr`, `uk`, `jp`, `kr`, `tr`, `de`, `es`, `pt`, `it`).
+
+## 🙏 Crédits
+
+* [**Mathieu Marcelino**](https://github.com/mathieumarcelino) — créateur du projet.
+* [**Lucas Neves Pereira**](https://github.com/lucasnevespereira) — contributeur de l'API.

@@ -22,7 +22,7 @@ const Playlist = () => {
   })
 
   useEffect(() => {
-    const url = `https://api.music.mathi3u.com/?country=${context.country}`;
+    const url = `/api/?country=${context.country}`;
     fetch(url)
       .then(res => res.json())
       .then(
